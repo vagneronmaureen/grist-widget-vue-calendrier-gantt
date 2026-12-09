@@ -195,6 +195,26 @@
                 border: 1px solid var(--border-default-grey, #ddd); border-radius: 4px; box-shadow: 0 4px 16px rgba(0,0,0,.14); padding: 4px; }
   .cv-un-item { display: block; width: 100%; text-align: left; border: 0; background: none; cursor: pointer; padding: 6px 8px; border-radius: 2px; font-size: .8125rem; }
   .cv-un-item:hover { background: #f6f6f6; }
+  .fl { display: inline-block; margin-right: .25rem; font-style: normal; font-weight: 400; }
+  .gt-bt .fl { margin-right: .2rem; }
+  .cv-fltmenu { width: 230px; }
+  .fl-opt { display: flex; width: 100%; align-items: center; gap: .5rem; text-align: left; border: 0; background: none; cursor: pointer; padding: 6px 8px; border-radius: 2px; font: inherit; font-size: .8125rem; }
+  .fl-opt:hover, .fl-reset:hover { background: #f6f6f6; }
+  .fl-lab { flex: 1; }
+  .fl-box { flex: none; width: 1rem; height: 1rem; border: 1px solid var(--border-plain-grey, #666); border-radius: 2px; background: #fff; position: relative; }
+  .fl-opt[aria-checked="true"] .fl-box { background: var(--background-action-high-blue-france, #000091); border-color: var(--background-action-high-blue-france, #000091); }
+  .fl-opt[aria-checked="true"] .fl-box::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .fl-reset { display: block; width: 100%; margin-top: 4px; border: 0; border-top: 1px solid #ececec; background: none; cursor: pointer; padding: 8px; font: inherit; font-size: .8125rem; color: var(--text-action-high-blue-france, #000091); text-align: left; }
+  .cv-flagmenu { position: fixed; z-index: 10000; background: #fff; border: 1px solid var(--border-default-grey, #ddd); border-radius: 4px; box-shadow: 0 4px 16px rgba(0,0,0,.2); padding: 6px; max-width: 260px; }
+  .fm-row { display: flex; flex-wrap: wrap; gap: 2px; }
+  .fm-e { width: 2.25rem; height: 2.25rem; border: 1px solid transparent; border-radius: 4px; background: none; cursor: pointer; font-size: 1.25rem; line-height: 1; }
+  .fm-e:hover, .fm-e:focus-visible { background: #f6f6f6; }
+  .fm-e[aria-pressed="true"] { border-color: var(--background-action-high-blue-france, #000091); background: var(--background-action-low-blue-france, #e3e3fd); }
+  .fm-rm { display: block; width: 100%; margin-top: 4px; border: 0; border-top: 1px solid #ececec; background: none; cursor: pointer; padding: 8px 6px 4px; font: inherit; font-size: .8125rem; text-align: left; }
+  .kb-rule { border: 1px solid var(--border-default-grey, #ddd); border-radius: 4px; padding: .5rem; margin-top: .5rem; }
+  .kb-rule-r { display: flex; gap: .5rem; align-items: center; margin-bottom: .5rem; } .kb-rule-r:last-child { margin-bottom: 0; }
+  .kb-rule-r .fr-select, .kb-rule-r .fr-input { flex: 1; min-width: 0; } .kb-rule-e { flex: none !important; width: 3.5rem; text-align: center; font-size: 1.125rem; }
+  .cv-flagbtn { font-size: 1.125rem; line-height: 1; }
   .kb-board.cv { padding: 0; gap: 0; align-items: stretch; flex-direction: column; overflow: hidden; }
 
   /* calendrier */
@@ -326,7 +346,7 @@
  * Mode démo : si le widget est ouvert hors de Grist, on simule l'API
  * ------------------------------------------------------------------ */
 /* Version du widget : à augmenter à chaque modification (affichée en bas à droite) */
-const WIDGET_VERSION = '1.1.1';
+const WIDGET_VERSION = '1.3.0';
 const IN_GRIST = typeof grist !== 'undefined' && window.parent !== window;
 /* En mode démo, ?role=owners|editors|viewers|error|probe-owner|probe-other simule la réponse de l'API Grist pour tester la détection du rôle */
 const DEMO_ROLE = !IN_GRIST ? new URLSearchParams(location.search).get('role') : null;
@@ -334,17 +354,17 @@ if (!IN_GRIST) {
   const T = (() => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 1000; })(), D = 86400;
   const mockRows = [
     { id: 1, Titre: 'Cadrer le besoin utilisateur', Statut: 'À faire', Responsable: 1, Debut: T - 2 * D, Fin: T + 3 * D, Priorite: 'Haute', Tags: ['L', 'Discovery', 'UX'], Description: 'Atelier avec les agents.', Avancement: 0.35, Budget: 12500.5, Solde: -1234.56, Valide: true, Actif: false, Lien: 'Spécifications https://example.org/spec', Cree: ['D', T, 'Pacific/Tahiti'], Fichiers: ['L', 1], Equipe: ['L', 2, 3] },
-    { id: 2, Titre: 'Rédiger la note de cadrage', Statut: 'En cours', Responsable: 2, Debut: T + 1 * D, Fin: T + 8 * D, Priorite: 'Moyenne', Tags: ['L', 'Doc'], Description: '' },
-    { id: 3, Titre: 'Prototype du tableau de bord', Statut: 'En cours', Responsable: 1, Debut: T + 4 * D, Fin: T + 16 * D, Priorite: 'Haute', Tags: ['L', 'UX'], Description: 'Version Grist.' },
+    { id: 2, Drapeau: '⭐', Titre: 'Rédiger la note de cadrage', Statut: 'En cours', Responsable: 2, Debut: T + 1 * D, Fin: T + 8 * D, Priorite: 'Moyenne', Tags: ['L', 'Doc'], Description: '' },
+    { id: 3, Drapeau: '🚩', Titre: 'Prototype du tableau de bord', Statut: 'En cours', Responsable: 1, Debut: T + 4 * D, Fin: T + 16 * D, Priorite: 'Haute', Tags: ['L', 'UX'], Description: 'Version Grist.' },
     { id: 4, Titre: 'Valider avec la DNUM', Statut: 'Terminé', Responsable: 3, Debut: T - 9 * D, Fin: T - 6 * D, Priorite: 'Basse', Tags: ['L'], Description: '' },
     { id: 5, Titre: 'Atelier de restitution', Statut: 'À faire', Responsable: 2, Debut: T + 9 * D, Fin: T + 9 * D, Priorite: 'Moyenne', Tags: ['L', 'Discovery'], Description: '' },
     { id: 6, Titre: 'Recette utilisateurs', Statut: 'À faire', Responsable: 3, Debut: T + 20 * D, Fin: T + 27 * D, Priorite: 'Haute', Tags: ['L', 'UX'], Description: '' },
     { id: 7, Titre: 'Carte sans date', Statut: '', Responsable: 0, Debut: null, Fin: null, Priorite: '', Tags: ['L'], Description: '' },
-    { id: 8, Titre: 'Étude mobilité', Statut: 'En cours', Responsable: 1, Debut: T + 2 * D, Fin: T + 40 * D, Priorite: 'Moyenne', Tags: ['L', 'Discovery'], Description: '' },
+    { id: 8, Drapeau: '🚩', Titre: 'Étude mobilité', Statut: 'En cours', Responsable: 1, Debut: T + 2 * D, Fin: T + 40 * D, Priorite: 'Moyenne', Tags: ['L', 'Discovery'], Description: '' },
     { id: 9, Titre: 'Audit accessibilité', Statut: 'À faire', Responsable: 1, Debut: T + 45 * D, Fin: T + 90 * D, Priorite: 'Haute', Tags: ['L', 'UX'], Description: '' },
-    { id: 10, Titre: 'Enquête usagers', Statut: 'En cours', Responsable: 2, Debut: T + 12 * D, Fin: T + 60 * D, Priorite: 'Haute', Tags: ['L', 'UX'], Description: '' },
+    { id: 10, Drapeau: '⚠️', Titre: 'Enquête usagers', Statut: 'En cours', Responsable: 2, Debut: T + 12 * D, Fin: T + 60 * D, Priorite: 'Haute', Tags: ['L', 'UX'], Description: '' },
     { id: 11, Titre: 'Benchmark outils', Statut: 'À faire', Responsable: 2, Debut: T + 20 * D, Fin: T + 35 * D, Priorite: 'Basse', Tags: ['L', 'Doc'], Description: '' },
-    { id: 12, Titre: 'Cartographie des flux', Statut: 'En cours', Responsable: 3, Debut: T + 30 * D, Fin: T + 110 * D, Priorite: 'Moyenne', Tags: ['L', 'Doc'], Description: '' },
+    { id: 12, Drapeau: '⭐', Titre: 'Cartographie des flux', Statut: 'En cours', Responsable: 3, Debut: T + 30 * D, Fin: T + 110 * D, Priorite: 'Moyenne', Tags: ['L', 'Doc'], Description: '' },
     { id: 13, Titre: 'Analyse des données', Statut: 'À faire', Responsable: 3, Debut: T + 50 * D, Fin: T + 75 * D, Priorite: 'Moyenne', Tags: ['L'], Description: '' },
     { id: 14, Titre: 'Étude d’impact', Statut: 'Terminé', Responsable: 4, Debut: T - 20 * D, Fin: T + 10 * D, Priorite: 'Basse', Tags: ['L'], Description: '' },
     { id: 15, Titre: 'Refonte du parcours', Statut: 'À faire', Responsable: 4, Debut: T + 70 * D, Fin: T + 130 * D, Priorite: 'Haute', Tags: ['L', 'UX'], Description: '' },
@@ -356,7 +376,7 @@ if (!IN_GRIST) {
   const tcols = [
     ['Titre', 'Text'], ['Statut', 'Choice'], ['Responsable', 'Ref:Personnes'], ['Debut', 'Date'], ['Fin', 'Date'],
     ['Priorite', 'Choice'], ['Tags', 'ChoiceList'], ['Description', 'Text'],
-    ['Avancement', 'Numeric'], ['Budget', 'Numeric'], ['Solde', 'Numeric'], ['Valide', 'Bool'], ['Actif', 'Bool'], ['Lien', 'Text'], ['Cree', 'DateTime:Pacific/Tahiti'], ['Fichiers', 'Attachments'], ['Equipe', 'RefList:Personnes'],
+    ['Avancement', 'Numeric'], ['Budget', 'Numeric'], ['Solde', 'Numeric'], ['Valide', 'Bool'], ['Actif', 'Bool'], ['Lien', 'Text'], ['Cree', 'DateTime:Pacific/Tahiti'], ['Fichiers', 'Attachments'], ['Equipe', 'RefList:Personnes'], ['Drapeau', 'Text'],
   ];
   const wopts = {
     Statut: { choices: ['À faire', 'En cours', 'Terminé'], choiceOptions: { 'En cours': { fillColor: '#FEECC2', textColor: '#000' } } },
@@ -399,6 +419,7 @@ if (!IN_GRIST) {
     docApi: {
       async getAccessToken() { return { baseUrl: 'https://mock.invalid/api/docs/demo', token: 'demo-token' }; },
       async uploadAttachment(f) { return 99; },
+      async applyUserActions(a) { a.forEach(([k, t, c]) => { if (k === 'AddColumn' && !tcols.some((x) => x[0] === c)) { tcols.push([c, 'Text']); mockRows.forEach((r) => { r[c] = ''; }); } }); cbs(mockRows.map((r) => ({ ...r }))); },
       async fetchTable(name) {
         if (name === '_grist_Tables') return { id: [1, 2, 3], tableId: ['Planning', 'Personnes', 'Services'] };
         if (name === 'Services') return services;
@@ -453,7 +474,7 @@ const GROUP_TYPES = ['Choice', 'ChoiceList', 'Ref', 'RefList'];
 
 let cfg = { mode: 'calendar', startCol: null, endCol: undefined, colorCol: undefined, groupCol: null, titleCol: null, cardFields: [], modalFields: null, editMethod: 'button',
             calView: 'month', monthCards: false, ganttView: 'scroll', ganttZoom: 'day',
-            ganttRows: 'items', personCol: undefined, ganttDensity: 'comfortable', loadMax: 2, peopleHideIdle: false };
+            ganttRows: 'items', personCol: undefined, ganttDensity: 'comfortable', loadMax: 2, peopleHideIdle: false, flagCol: undefined, flagEmojis: null, emojiRules: [] };
 let meta = { loaded: false, tableId: '', cols: [], by: {} };
 let refs = {};            // colId -> { rows:[{id,label}], map:{id:label} }
 let records = [];
@@ -614,6 +635,8 @@ async function loadMeta() {
   else if (cfg.colorCol && !col(cfg.colorCol)) cfg.colorCol = null;
   if (cfg.groupCol && !col(cfg.groupCol)) cfg.groupCol = null;
   if (cfg.personCol && !col(cfg.personCol)) cfg.personCol = null;
+  if (cfg.flagCol === undefined) { const f = cols.find((c) => /^(drapeau|flag)s?$/i.test(c.colId) && ['Text', 'Choice'].includes(c.base)); cfg.flagCol = f ? f.colId : null; }
+  else if (cfg.flagCol && !col(cfg.flagCol)) cfg.flagCol = null;
   if (cfg.ganttRows === 'people' && !cfg.personCol) cfg.personCol = autoPersonCol();
   if (!cfg.titleCol || !col(cfg.titleCol)) {
     const t = cols.find((c) => c.base === 'Text') || cols[0];
@@ -899,7 +922,7 @@ function fieldHtml(f, r) {
  * Les choix « Mois / Semaine », « Calendrier / Défilement » et l'échelle de la barre d'outils valent pour la session :
  * leur valeur de départ est celle de la configuration.
  * ------------------------------------------------------------------ */
-let ui = { calView: 'month', ganttView: 'scroll', zoom: 'day', anchor: null, rs: null, re: null, gInit: false, keepL: null, sL: 0, sT: 0, collapsed: new Set(), undated: false, flash: null, density: 'comfortable' };
+let ui = { calView: 'month', ganttView: 'scroll', zoom: 'day', anchor: null, rs: null, re: null, gInit: false, keepL: null, sL: 0, sT: 0, collapsed: new Set(), undated: false, flash: null, density: 'comfortable', flagFilter: new Set(), flagOpen: false };
 let lastRender = 0;
 function syncUi() {
   ui.calView = cfg.calView === 'week' ? 'week' : 'month';
@@ -926,9 +949,15 @@ function toolsHtml(title, undated) {
   h += scroll ? segHtml('zoom', ui.zoom, [['day', 'Jours'], ['week', 'Semaines'], ['month', 'Mois'], ['year', 'Année']])
               : segHtml('calView', ui.calView, [['month', 'Mois'], ['week', 'Semaine']]);
   if (peopleMode()) h += segHtml('density', ui.density, [['comfortable', 'Aéré'], ['compact', 'Compact'], ['dense', 'Dense']]);
+  if (badgesOn()) {
+    const st = flagStats(), n = ui.flagFilter.size, tog = (v, lab, c) => `<button type="button" role="menuitemcheckbox" class="fl-opt" data-act="flagTog" data-v="${esc(v)}" aria-checked="${ui.flagFilter.has(v)}"><span class="fl-box" aria-hidden="true"></span><span class="fl-lab">${lab}</span><span class="kb-count">${c}</span></button>`;
+    h += `<span class="cv-undated-wrap cv-flt"><button type="button" class="fr-btn fr-btn--${n ? 'secondary' : 'tertiary'} fr-btn--sm" data-act="flagFilter" aria-expanded="${ui.flagOpen}" aria-haspopup="true" title="Filtrer par émoticone">🚩 Émoticones${n ? ` · ${n}` : ''}</button>`;
+    if (ui.flagOpen) h += `<div class="cv-undated cv-fltmenu" role="menu" aria-label="Filtrer par émoticone">${st.list.map((f) => tog(f, esc(f), st.cnt.get(f) || 0)).join('')}${tog(NOFLAG, 'Sans émoticone', st.none)}${n ? '<button type="button" class="fl-reset" data-act="flagReset">Tout afficher</button>' : ''}</div>`;
+    h += '</span>';
+  }
   if (undated.length) {
     h += `<span class="cv-undated-wrap"><button type="button" class="fr-btn fr-btn--tertiary fr-btn--sm" data-act="cvUndated" aria-expanded="${ui.undated}">${undated.length} sans date</button>`;
-    if (ui.undated) h += `<div class="cv-undated">${undated.map((r) => `<button type="button" class="cv-un-item" data-open="1" data-id="${r.id}">${esc(displayText(cfg.titleCol, r) || 'Sans titre')}</button>`).join('')}</div>`;
+    if (ui.undated) h += `<div class="cv-undated">${undated.map((r) => `<button type="button" class="cv-un-item" data-open="1" data-id="${r.id}">${flagHtml(r)}${esc(displayText(cfg.titleCol, r) || 'Sans titre')}</button>`).join('')}</div>`;
     h += '</span>';
   }
   return h;
@@ -950,7 +979,7 @@ function evHtml(p, w, card) {
   const { x, cs, ce, l } = p, r = x.r, k = evColor(r), title = displayText(cfg.titleCol, r) || 'Sans titre';
   const cls = ['ev', card ? 'ev-card' : 'ev-line', x.s < w ? 'cl' : '', x.e > w + 6 ? 'cr' : ''].join(' ');
   const fields = card ? cfg.cardFields.map((f) => fieldHtml(f, r)).filter(Boolean).join('') : '';
-  return `<div class="${cls}" data-open="1" data-id="${r.id}" ${canMove() ? 'draggable="true"' : ''} style="grid-column:${cs - w + 1} / ${ce - w + 2};grid-row:${l + 1};--ev-bg:${esc(k.bg)};--ev-fg:${esc(k.fg)};--ev-bar:${esc(k.bar)}"${card ? ` title="${esc(title)}"` : ''}><div class="ev-title">${esc(title)}</div>${fields ? `<div class="kb-fields">${fields}</div>` : ''}</div>`;
+  return `<div class="${cls}" data-open="1" data-id="${r.id}" ${canMove() ? 'draggable="true"' : ''} style="grid-column:${cs - w + 1} / ${ce - w + 2};grid-row:${l + 1};--ev-bg:${esc(k.bg)};--ev-fg:${esc(k.fg)};--ev-bar:${esc(k.bar)}"${card ? ` title="${esc(title)}"` : ''}><div class="ev-title">${flagHtml(r)}${esc(title)}</div>${fields ? `<div class="kb-fields">${fields}</div>` : ''}</div>`;
 }
 function weekRowHtml(w, items, curM, today, card) {
   const lanes = [];
@@ -1114,7 +1143,7 @@ function ganttHtml(items, undated) {
     const cs = Math.max(x.s, rs), ce = Math.min(x.e, re), k = color || evColor(x.r), title = displayText(cfg.titleCol, x.r) || 'Sans titre';
     const l = (cs - rs) * dayW + 2, w = Math.max(6, (ce - cs + 1) * dayW - 4);
     const hs = can && hasEnd ? `${x.s >= rs ? '<i class="gt-h l"></i>' : ''}${x.e <= re ? '<i class="gt-h r"></i>' : ''}` : '';
-    return `<div class="gt-bar${x.s < rs ? ' cl' : ''}${x.e > re ? ' cr' : ''}" data-open="1" data-id="${x.r.id}" ${can ? `data-drag="1" data-s="${x.s}" data-e="${x.e}"` : ''} style="left:${l}px;width:${w}px;${geo ? `top:${geo.top}px;height:${geo.h}px;--bh:${geo.h}px;--bf:${geo.f};` : ''}--ev-bg:${esc(k.bg)};--ev-fg:${esc(k.fg)};--ev-bar:${esc(k.bar)}" title="${esc(title)}">${hs}<span class="gt-bt">${esc(title)}</span></div>`;
+    return `<div class="gt-bar${x.s < rs ? ' cl' : ''}${x.e > re ? ' cr' : ''}" data-open="1" data-id="${x.r.id}" ${can ? `data-drag="1" data-s="${x.s}" data-e="${x.e}"` : ''} style="left:${l}px;width:${w}px;${geo ? `top:${geo.top}px;height:${geo.h}px;--bh:${geo.h}px;--bf:${geo.f};` : ''}--ev-bg:${esc(k.bg)};--ev-fg:${esc(k.fg)};--ev-bar:${esc(k.bar)}" title="${esc(title)}">${hs}<span class="gt-bt">${flagHtml(x.r)}${esc(title)}</span></div>`;
   };
   const peopleRows = () => {
     const D = DENS[ui.density] || DENS.comfortable;
@@ -1136,7 +1165,7 @@ function ganttHtml(items, undated) {
       return `<div class="gt-row gt-grp"><div class="gt-name" data-act="gtGroup" data-key="${esc(row.key)}" role="button" aria-expanded="${!shut}"><span class="gt-chev">${shut ? '▸' : '▾'}</span><span class="gt-t">${esc(row.label)}</span><span class="kb-count">${row.n}</span></div><div class="gt-track" style="width:${total}px"></div></div>`;
     }
     const r = row.x.r, sub = cfg.cardFields.map((f) => displayText(f.col, r)).filter(Boolean).join(' · ');
-    return `<div class="gt-row"><div class="gt-name" data-open="1" data-id="${r.id}"><div class="gt-t">${esc(displayText(cfg.titleCol, r) || 'Sans titre')}</div>${sub ? `<div class="gt-sub">${esc(sub)}</div>` : ''}</div><div class="gt-track" style="width:${total}px">${bar(row.x)}</div></div>`;
+    return `<div class="gt-row"><div class="gt-name" data-open="1" data-id="${r.id}"><div class="gt-t">${flagHtml(r)}${esc(displayText(cfg.titleCol, r) || 'Sans titre')}</div>${sub ? `<div class="gt-sub">${esc(sub)}</div>` : ''}</div><div class="gt-track" style="width:${total}px">${bar(row.x)}</div></div>`;
   }).join('');
 
   const nEl = items.length + (pm ? 0 : undated.length), corner = pm ? `${items.length} étude${items.length > 1 ? 's' : ''}` : `${nEl} élément${nEl > 1 ? 's' : ''}`;
@@ -1163,7 +1192,7 @@ function renderBoard() {
   const oldG = board.querySelector('.gt-scroll'); if (oldG) { ui.sL = oldG.scrollLeft; ui.sT = oldG.scrollTop; }
   const oldC = board.querySelector('.cal-body'), calT = oldC ? oldC.scrollTop : 0;
   const items = [], undated = [];
-  records.forEach((r) => { const sp = spanOf(r); if (sp) items.push({ r, s: sp.s, e: sp.e }); else undated.push(r); });
+  records.forEach((r) => { if (!flagVisible(r)) return; const sp = spanOf(r); if (sp) items.push({ r, s: sp.s, e: sp.e }); else undated.push(r); });
   items.sort((a, b) => a.s - b.s || (b.e - b.s) - (a.e - a.s) || a.r.id - b.r.id);
   const gantt = cfg.mode === 'gantt', scroll = gantt && ui.ganttView === 'scroll';
   tools.innerHTML = toolsHtml(scroll ? '' : periodTitle(), undated);
@@ -1238,6 +1267,62 @@ let pending = {};        // valeurs modifiées, pas encore enregistrées { colId
 let editing = false;     // mode « Modifier » (méthode « bouton »)
 let optIdx = null;       // bloc dont le panneau d'options est ouvert (mode mise en page)
 const canWrite = () => accessLevel !== 'viewers';
+/* --- drapeaux : un émoticone au choix, stocké dans une colonne Texte / Choix de la table --- */
+const FLAG_DEFAULT = ['🚩', '⭐', '⚠️', '❗', '✅', '❓'], NOFLAG = '__none';
+const flagEmojis = () => (Array.isArray(cfg.flagEmojis) && cfg.flagEmojis.length ? cfg.flagEmojis : FLAG_DEFAULT);
+const flagEnabled = () => !!col(cfg.flagCol);
+const canFlag = () => flagEnabled() && canWrite() && !col(cfg.flagCol).readOnly;
+const flagOf = (r) => (flagEnabled() && r && r[cfg.flagCol] != null ? String(r[cfg.flagCol]).trim() : '');
+/* --- règles : un émoticone s'affiche automatiquement devant les cartes qui répondent à un critère --- */
+const RULE_OPS = [['eq', 'est'], ['neq', 'n’est pas'], ['contains', 'contient'], ['empty', 'est vide'], ['notempty', 'est renseigné']];
+const rules = () => (Array.isArray(cfg.emojiRules) ? cfg.emojiRules.filter((q) => q && q.emoji && col(q.col)) : []);
+function ruleMatch(q, r) {
+  const c = col(q.col), raw = r[q.col], txt = displayText(q.col, r), v = norm(q.val);
+  const all = [txt, ...asList(raw).map(String)].map(norm).filter(Boolean);
+  if (q.op === 'empty') return !all.length;
+  if (q.op === 'notempty') return all.length > 0;
+  if (!v && q.op !== 'neq') return false;
+  if (q.op === 'contains') return all.some((t) => t.includes(v));
+  if (q.op === 'neq') return !all.some((t) => t === v);
+  return all.some((t) => t === v);
+}
+const badgesOn = () => flagEnabled() || rules().length > 0;
+function badgesOf(r) {
+  const a = []; const f = flagOf(r); if (f) a.push(f);
+  rules().forEach((q) => { if (!a.includes(q.emoji) && ruleMatch(q, r)) a.push(q.emoji); });
+  return a;
+}
+const flagHtml = (r) => { const a = badgesOf(r); return a.length ? `<span class="fl">${a.map(esc).join('')}</span>` : ''; };
+const flagVisible = (r) => { if (!ui.flagFilter.size) return true; const a = badgesOf(r); return a.length ? a.some((f) => ui.flagFilter.has(f)) : ui.flagFilter.has(NOFLAG); };
+function parseEmojis(t) {
+  const raw = String(t || '').trim(); if (!raw) return [];
+  let a = raw.split(/[\s,;]+/).filter(Boolean);
+  if (a.length === 1 && window.Intl && Intl.Segmenter) a = Array.from(new Intl.Segmenter('fr', { granularity: 'grapheme' }).segment(a[0])).map((x) => x.segment);
+  return a.filter((x, i) => a.indexOf(x) === i).slice(0, 16);
+}
+function flagStats() {
+  const cnt = new Map(); let none = 0;
+  records.forEach((r) => { const a = badgesOf(r); if (a.length) a.forEach((f) => cnt.set(f, (cnt.get(f) || 0) + 1)); else none++; });
+  const list = []; if (flagEnabled()) flagEmojis().forEach((f) => list.push(f));
+  rules().forEach((q) => { if (!list.includes(q.emoji)) list.push(q.emoji); });
+  cnt.forEach((n, f) => { if (!list.includes(f)) list.push(f); });
+  return { list, cnt, none };
+}
+async function setFlag(id, v) { if (!canFlag()) return; closeFlagMenu(); await saveFields(id, { [cfg.flagCol]: v }); if (modalId === id) renderModal(); }
+function closeFlagMenu() { const m = $('#cvFlagMenu'); if (m) m.remove(); }
+function openFlagMenu(id, x, y) {
+  closeFlagMenu(); hidePop();
+  const r = records.find((q) => q.id === id); if (!r) return;
+  const cur = flagOf(r), m = document.createElement('div');
+  m.id = 'cvFlagMenu'; m.className = 'cv-flagmenu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Choisir un drapeau');
+  m.innerHTML = `<div class="fm-row">${[...flagEmojis(), ...records.map(flagOf).filter((f, i, a) => f && a.indexOf(f) === i && !flagEmojis().includes(f))].map((f) => `<button type="button" role="menuitem" class="fm-e" data-act="flagSet" data-id="${id}" data-v="${esc(f)}" aria-pressed="${f === cur}" title="${esc(f)}">${esc(f)}</button>`).join('')}</div>`
+    + (cur ? `<button type="button" role="menuitem" class="fm-rm" data-act="flagSet" data-id="${id}" data-v="">Retirer le drapeau</button>` : '');
+  document.body.appendChild(m);
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px';
+  m.style.top = Math.max(8, Math.min(y, window.innerHeight - h - 8)) + 'px';
+  const f = m.querySelector('button'); if (f) f.focus();
+}
 const dataEditing = () => !editLayout && canWrite() && (cfg.editMethod === 'direct' || editing);
 const refIds = (v) => asList(v).filter((x) => typeof x === 'number' && x > 0);
 const lockedField = (c, b) => !!(c.readOnly || (b && b.ro));
@@ -1537,8 +1622,9 @@ function renderModal() {
   const body = bodyHtml(r);
   const modify = !editLayout && canWrite() && cfg.editMethod !== 'direct' && !editing
     ? '<button class="fr-btn fr-btn--secondary fr-btn--sm fr-icon-pencil-line fr-btn--icon-left" data-act="editData">Modifier</button>' : '';
+  const flagBtn = !editLayout && flagEnabled() ? `<button type="button" class="fr-btn fr-btn--tertiary fr-btn--sm cv-flagbtn" data-act="flagMenu" data-id="${r.id}" ${canFlag() ? '' : 'disabled'} aria-haspopup="true" title="${flagOf(r) ? 'Changer le drapeau' : 'Ajouter un drapeau'}">${flagOf(r) ? esc(flagOf(r)) : '🏳️'}<span class="fr-sr-only"> Drapeau</span></button>` : '';
   ov.innerHTML = `<div class="kb-modal ${editLayout ? 'kb-editing' : ''}" role="dialog" aria-modal="true" aria-labelledby="kbModalTitle">
-    <div class="kb-modal-head">${head}${modify}
+    <div class="kb-modal-head">${head}${flagBtn}${modify}
       ${editLayout || !isOwner ? '' : '<button class="fr-btn fr-btn--tertiary fr-btn--sm fr-icon-edit-line fr-btn--icon-left" data-act="editLayout">Mise en page</button>'}
       <button class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-close-line" data-act="close" title="Fermer">Fermer</button></div>
     ${editLayout ? paletteHtml() : ''}
@@ -1725,6 +1811,26 @@ function renderDrawer() {
       ${lab('Format par défaut')}
       ${fixed('calView', cfg.calView === 'week' ? 'week' : 'month', [['month', 'Mois'], ['week', 'Semaine']])}
       <label style="display:flex;gap:.5rem;align-items:center;margin-top:.75rem;font-size:.875rem"><input type="checkbox" data-cfg="monthCards" ${cfg.monthCards ? 'checked' : ''}> Afficher les champs dans la vue mois</label></section>`}
+    <section><h3>Émoticones automatiques</h3>
+      <p class="fr-hint-text">Un émoticone s’affiche devant le nom des cartes qui répondent à un critère. Exemple : Statut est « Réhomologation » → 🔁.</p>
+      ${(cfg.emojiRules || []).map((q, i) => {
+        const c = col(q.col), ch = c && c.base !== 'Ref' && c.base !== 'RefList' ? ((c.opts && c.opts.choices) || []) : (c ? (refs[c.colId]?.rows || []).map((x) => x.label) : []);
+        const noVal = q.op === 'empty' || q.op === 'notempty';
+        return `<div class="kb-rule"><div class="kb-rule-r"><select class="fr-select" data-rule="${i}" data-k="col" aria-label="Colonne">${opt(meta.cols, q.col)}</select>
+          <button class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm fr-icon-delete-line" data-act="ruleRm" data-i="${i}" title="Supprimer la règle">Supprimer</button></div>
+          <div class="kb-rule-r"><select class="fr-select" data-rule="${i}" data-k="op" aria-label="Condition">${RULE_OPS.map(([v, l]) => `<option value="${v}" ${v === (q.op || 'eq') ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          ${noVal ? '' : `<input class="fr-input" list="dlr${i}" data-rule="${i}" data-k="val" value="${esc(q.val || '')}" placeholder="Valeur" aria-label="Valeur"><datalist id="dlr${i}">${ch.map((v) => `<option value="${esc(v)}">`).join('')}</datalist>`}
+          <input class="fr-input kb-rule-e" data-rule="${i}" data-k="emoji" value="${esc(q.emoji || '')}" placeholder="🔁" aria-label="Émoticone"></div></div>`;
+      }).join('')}
+      <button class="fr-btn fr-btn--secondary fr-btn--sm" style="margin-top:.5rem" data-act="ruleAdd">+ Ajouter une règle</button></section>
+    <section><h3>Drapeaux</h3>
+      ${lab('Colonne qui stocke le drapeau')}
+      <select class="fr-select" data-cfg="flagCol"><option value="">— Désactivés —</option>${opt(meta.cols.filter((c) => ['Text', 'Choice'].includes(c.base) && !c.readOnly), cfg.flagCol)}</select>
+      ${cfg.flagCol ? `${lab('Émoticones proposés')}
+      <input class="fr-input" type="text" data-cfg="flagEmojis" value="${esc(flagEmojis().join(' '))}" aria-label="Émoticones proposés, séparés par des espaces">
+      <p class="fr-hint-text" style="margin-top:.5rem">Séparez les émoticones par des espaces. Clic droit sur une carte (ou bouton drapeau dans la fiche) pour en poser un à la main ; le filtre « Émoticones » de la barre d’outils masque les autres cartes.</p>`
+      : `<p class="fr-hint-text" style="margin-top:.5rem">Choisissez une colonne Texte (ou Choix) de la table, ou créez-en une : chaque ligne y mémorise son émoticone.</p>
+      <button class="fr-btn fr-btn--secondary fr-btn--sm" style="margin-top:.5rem" data-act="flagCreate">Créer la colonne « Drapeau »</button>`}</section>
     <section><h3>Fenêtre de détail</h3>
       <p class="fr-hint-text">La mise en page (champs, titres, sections, séparateurs, largeurs, options de chaque champ) se règle directement dans la fenêtre : cliquez sur une carte, puis sur « Mise en page ».</p>
       <label class="fr-label" for="kbEditMethod" style="margin-top:.75rem">Modification des données</label>
@@ -1757,7 +1863,21 @@ document.addEventListener('click', async (e) => {
     case 'cvPrev': navigate(-1); break;
     case 'cvNext': navigate(1); break;
     case 'cvSet': ui[a.dataset.k] = a.dataset.v; ui.gInit = false; renderBoard(); break;
-    case 'cvUndated': ui.undated = !ui.undated; renderBoard(); break;
+    case 'cvUndated': ui.undated = !ui.undated; ui.flagOpen = false; renderBoard(); break;
+    case 'flagFilter': ui.flagOpen = !ui.flagOpen; ui.undated = false; renderBoard(); break;
+    case 'flagTog': { const v = a.dataset.v; ui.flagFilter.has(v) ? ui.flagFilter.delete(v) : ui.flagFilter.add(v); renderBoard(); break; }
+    case 'ruleAdd': { const c = meta.cols.find((x) => x.base === 'Choice') || meta.cols[0]; (cfg.emojiRules = cfg.emojiRules || []).push({ col: c ? c.colId : '', op: 'eq', val: '', emoji: '🔁' }); persist(); break; }
+    case 'ruleRm': (cfg.emojiRules || []).splice(i, 1); ui.flagFilter.clear(); persist(); break;
+    case 'flagReset': ui.flagFilter.clear(); renderBoard(); break;
+    case 'flagMenu': { const b = a.getBoundingClientRect(); openFlagMenu(Number(a.dataset.id), b.left, b.bottom + 4); break; }
+    case 'flagSet': setFlag(Number(a.dataset.id), a.dataset.v || ''); break;
+    case 'flagCreate': {
+      try {
+        const tid = meta.tableId; await grist.docApi.applyUserActions([['AddColumn', tid, 'Drapeau', { type: 'Text', isFormula: false, label: 'Drapeau' }]]);
+        await loadMeta(); cfg.flagCol = col('Drapeau') ? 'Drapeau' : cfg.flagCol; persist(); await loadRecords(records.map((r) => ({ id: r.id }))); renderDrawer(); toast('Colonne « Drapeau » créée');
+      } catch (x) { toast('Impossible de créer la colonne : ' + (x.message || x), true); }
+      break;
+    }
     case 'sgGo': goToRecord(Number(a.dataset.id)); break;
     case 'gtGroup': { const k = a.dataset.key; ui.collapsed.has(k) ? ui.collapsed.delete(k) : ui.collapsed.add(k); renderBoard(); break; }
     case 'save': saveModal(); break;
@@ -1794,6 +1914,11 @@ document.addEventListener('change', (e) => {
     if (b) { b.text = t.value; saveCfg(); }
     return;
   }
+  if (t.dataset && t.dataset.rule !== undefined) {         // règle d'émoticone automatique
+    const q = (cfg.emojiRules || [])[Number(t.dataset.rule)];
+    if (q) { const kk = t.dataset.k; q[kk] = kk === 'emoji' ? (parseEmojis(t.value)[0] || '') : t.value; if (kk === 'col') q.val = ''; ui.flagFilter.clear(); persist(); }
+    return;
+  }
   const k = t.dataset && t.dataset.cfg; if (!k) return;
   if (k === 'groupCol') cfg.groupCol = t.value || null;
   else if (k === 'startCol' || k === 'endCol' || k === 'colorCol') cfg[k] = t.value || null;
@@ -1808,6 +1933,8 @@ document.addEventListener('change', (e) => {
   else if (k === 'loadMax') cfg.loadMax = Math.max(1, Math.round(Number(t.value)) || 2);
   else if (k === 'peopleHideIdle') cfg.peopleHideIdle = t.checked;
   else if (k === 'titleCol') cfg.titleCol = t.value;
+  else if (k === 'flagCol') { cfg.flagCol = t.value || null; ui.flagFilter.clear(); ui.flagOpen = false; }
+  else if (k === 'flagEmojis') { const a = parseEmojis(t.value); cfg.flagEmojis = a.length ? a : null; }
   else if (k === 'editMethod') { cfg.editMethod = t.value === 'direct' ? 'direct' : 'button'; if (modalId !== null) renderModal(); }
   else if (k === 'addCard') { if (t.value) cfg.cardFields.push({ col: t.value }); }
   syncUi();
@@ -2041,7 +2168,7 @@ function suggestHtml() {
   hits.sort((a, b) => (a.sp ? 0 : 1) - (b.sp ? 0 : 1) || (a.sp && b.sp ? a.sp.s - b.sp.s : 0));
   const range = (sp) => sp.s === sp.e ? fmtDay(sp.s, { day: 'numeric', month: 'short', year: 'numeric' })
     : `${fmtDay(sp.s, { day: 'numeric', month: 'short' })} – ${fmtDay(sp.e, { day: 'numeric', month: 'short', year: 'numeric' })}`;
-  return hits.slice(0, 8).map(({ r, sp }) => `<button type="button" class="sg-item" data-act="sgGo" data-id="${r.id}"><span class="sg-t">${esc(displayText(cfg.titleCol, r) || 'Sans titre')}</span>`
+  return hits.slice(0, 8).map(({ r, sp }) => `<button type="button" class="sg-item" data-act="sgGo" data-id="${r.id}"><span class="sg-t">${flagHtml(r)}${esc(displayText(cfg.titleCol, r) || 'Sans titre')}</span>`
       + (sp ? `<span class="sg-m">${esc(range(sp))}</span>` : '<span class="sg-m nodate">Sans date · ouvrir la fiche</span>') + '</button>').join('')
     + (hits.length > 8 ? `<div class="sg-more">${hits.length - 8} autre${hits.length - 8 > 1 ? 's' : ''} résultat${hits.length - 8 > 1 ? 's' : ''} : précisez la recherche</div>` : '');
 }
@@ -2055,6 +2182,7 @@ function hideSuggest() { $('#kbSuggest').hidden = true; }
 function goToRecord(id) {
   const r = records.find((x) => x.id === id); if (!r) return;
   closeSearch(true);
+  if (!flagVisible(r)) ui.flagFilter.clear();
   const sp = spanOf(r);
   if (!sp) { openModal(id); return; }
   let need;
@@ -2073,6 +2201,16 @@ function goToRecord(id) {
   if (need) { ui.anchor = sp.s; ui.gInit = false; }
   ui.collapsed.clear(); ui.flash = id; renderBoard();
 }
+document.addEventListener('contextmenu', (e) => {         // clic droit sur une carte : choisir un drapeau
+  const el = e.target.closest && e.target.closest('[data-open]');
+  if (!el || !canFlag() || $('#kbOverlay').classList.contains('open')) return;
+  e.preventDefault(); openFlagMenu(Number(el.dataset.id), e.clientX, e.clientY);
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.cv-flagmenu, [data-act="flagMenu"]')) closeFlagMenu();
+  if (ui.flagOpen && !e.target.closest('.cv-flt')) { ui.flagOpen = false; renderBoard(); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeFlagMenu(); if (ui.flagOpen) { ui.flagOpen = false; renderBoard(); } } });
 /* bulle d'informations au survol d'une barre compacte du calendrier (vue mois) */
 let popId = null;
 function hidePop() { popId = null; const p = $('#cvPop'); if (p) p.hidden = true; }
@@ -2083,7 +2221,7 @@ function showPop(el) {
     : `${fmtDay(sp.s, { day: 'numeric', month: 'short' })} – ${fmtDay(sp.e, { day: 'numeric', month: 'short', year: 'numeric' })}`;
   const fields = cfg.cardFields.map((f) => fieldHtml(f, r)).filter(Boolean).join('');
   p.style.setProperty('--ev-bar', k.bar);
-  p.innerHTML = `<div class="ev-title">${esc(displayText(cfg.titleCol, r) || 'Sans titre')}</div>${when ? `<div class="cv-pop-d">${esc(when)}</div>` : ''}${fields ? `<div class="kb-fields">${fields}</div>` : ''}`;
+  p.innerHTML = `<div class="ev-title">${flagHtml(r)}${esc(displayText(cfg.titleCol, r) || 'Sans titre')}</div>${when ? `<div class="cv-pop-d">${esc(when)}</div>` : ''}${fields ? `<div class="kb-fields">${fields}</div>` : ''}`;
   p.hidden = false; popId = id;
   const b = el.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
   let top = b.bottom + 6; if (top + h > vh - 8) top = Math.max(8, b.top - h - 6);

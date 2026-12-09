@@ -53,6 +53,25 @@ Identiques au kanban :
 - le **titre** et les **champs sous le titre** se règlent dans la configuration ; leur forme suit le type du champ (pastille, date, texte…) ;
 - un clic sur une carte, une barre ou une ligne du Gantt ouvre la **fenêtre de détail** : titre et champs modifiables, **mise en page** libre (champs, titres, sections repliables, séparateurs, largeurs ⅓ / ½ / ⅔ / pleine, options par champ), champs calculés en lecture seule, pièces jointes.
 
+### Émoticones automatiques (règles)
+
+Un émoticone s'affiche **automatiquement** devant le nom des cartes qui répondent à un critère, sans rien saisir à la main.
+
+- **Configuration → Émoticones automatiques → « + Ajouter une règle »** : choisir une colonne, une condition (*est*, *n'est pas*, *contient*, *est vide*, *est renseigné*), une valeur (les choix de la colonne sont proposés) et l'émoticone. Exemple : `Statut` *est* `Réhomologation` → 🔁.
+- La comparaison ignore les majuscules et les accents ; pour une colonne à choix multiples ou une liste de références, il suffit qu'une des valeurs corresponde.
+- Plusieurs règles peuvent s'appliquer à une même carte : tous les émoticones correspondants s'affichent (le drapeau posé à la main d'abord).
+- Le filtre « Émoticones » de la barre d'outils couvre les règles et les drapeaux manuels.
+
+### Drapeaux manuels et filtre
+
+Permet de **flagger à la main** certaines lignes avec un émoticone au choix, puis de ne garder que celles-ci.
+
+- **Configuration → Drapeaux** : choisir la colonne (Texte ou Choix) qui mémorise l'émoticone de chaque ligne. Une colonne nommée `Drapeau` est reprise automatiquement ; sinon le bouton « Créer la colonne « Drapeau » » l'ajoute à la table.
+- **Émoticones proposés** : liste modifiable (par défaut 🚩 ⭐ ⚠️ ❗ ✅ ❓), séparés par des espaces. Un émoticone déjà présent dans les données reste proposé même s'il a été retiré de la liste.
+- **Poser un drapeau** : clic droit sur une carte, une barre ou une ligne du Gantt, ou bouton drapeau en haut de la fenêtre de détail. « Retirer le drapeau » l'enlève. Réservé à ceux qui peuvent modifier le document et à une colonne qui n'est pas une formule.
+- **Affichage** : l'émoticone précède le titre (calendrier, Gantt, bulle au survol, propositions de recherche, liste « sans date »).
+- **Filtre** : le bouton « Émoticones » de la barre d'outils liste chaque émoticone (drapeaux et règles) avec son nombre de lignes, plus « Sans émoticone ». On en coche un ou plusieurs ; « Tout afficher » réinitialise. Le filtre n'est pas enregistré (il se remet à zéro au rechargement) et, dans la vue par intervenant, la charge est calculée sur les études affichées. Une recherche qui mène à une carte masquée lève le filtre.
+
 ### Autres
 
 - **Couleur selon** : une colonne Choice / Ref donne sa couleur aux éléments (couleurs des choix définies dans Grist, sinon palette DSFR).
@@ -65,6 +84,8 @@ La version du widget s'affiche **en bas à droite**. Elle est définie par la co
 
 | Version | Contenu |
 | --- | --- |
+| 1.3.0 | Émoticones automatiques : règles « colonne / condition / valeur → émoticone » affichées devant le nom des cartes ; le filtre couvre règles et drapeaux |
+| 1.2.0 | Drapeaux : émoticone au choix posé sur une ligne (clic droit ou fenêtre de détail), stocké dans une colonne de la table, et filtre « Drapeaux » dans la barre d'outils |
 | 1.1.1 | Barre d'outils plus compacte : configuration réduite à une roue dentée, recherche réduite à une loupe qui s'élargit au clic, titre masqué si la place manque |
 | 1.1.0 | Gantt par intervenant (charge, couleur par personne), densités, échelle « Année », version affichée |
 | 1.0.0 | Calendrier (mois / semaine), Gantt (défilement / calendrier), recherche avec propositions, bulle au survol |
@@ -98,6 +119,7 @@ Ouvrez `index.html` dans un navigateur : le widget passe en **mode démo** avec 
 - La première semaine est le lundi ; la langue d'affichage est celle du document (« en-US » est remplacé par fr-FR).
 - Dans la vue par intervenant, la charge compte les études, pas les jours de travail : deux études de durées très différentes pèsent autant. Déplacer une barre ne change pas son intervenant (à modifier dans la fenêtre de détail).
 - Dans le Gantt, une barre ne s'étire que si une colonne de fin est choisie et si les colonnes de dates ne sont pas des formules (les éléments sont alors en lecture seule).
+- Les drapeaux sont lus dans une colonne qui n'a pas besoin d'être affichée dans le widget ; en revanche, si quelqu'un d'autre change un drapeau, la mise à jour n'arrive ici que si la colonne est visible dans la vue Grist (sinon, bouton **Recharger**).
 - La structure (colonnes, choix, tables référencées) est lue au chargement : utilisez **Recharger** après l'avoir modifiée dans Grist.
 - Les styles DSFR sont chargés depuis le CDN jsDelivr (`@gouvfr/dsfr@1.12.1`) : une connexion internet est nécessaire.
 
